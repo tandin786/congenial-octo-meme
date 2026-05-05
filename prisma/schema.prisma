@@ -1,0 +1,39 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+
+  age       Int?
+  bio       String?
+  gender    String?
+
+  sentSwipes     Swipe[] @relation("SentSwipes")
+  receivedSwipes Swipe[] @relation("ReceivedSwipes")
+}
+
+model Swipe {
+  id         String   @id @default(uuid())
+  fromUserId String
+  toUserId   String
+  action     String   
+  createdAt  DateTime @default(now())
+
+  fromUser User @relation("SentSwipes", fields: [fromUserId], references: [id])
+  toUser   User @relation("ReceivedSwipes", fields: [toUserId], references: [id])
+}
